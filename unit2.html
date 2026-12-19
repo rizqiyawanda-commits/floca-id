@@ -78,6 +78,7 @@ button.t{font-weight:600;cursor:pointer;color:var(--ink)}
 .prompt{background:var(--soft);border-radius:14px;padding:14px 16px;margin:4px 0 14px;font-size:15.5px}
 .ctx{font-size:14.5px;color:var(--muted);margin-bottom:6px}
 .gapline{font-size:15.5px}
+a.btn{text-decoration:none}
 .report{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
 #rep{min-height:150px;font-size:14px}
 .sitenav{display:flex;justify-content:space-between;gap:10px;margin:-4px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
@@ -295,12 +296,18 @@ function reportText(){
   lines.push(`Your turn: ${sv.produce&&sv.produce.trim()?sv.produce.trim():'not done yet'}`);
   return lines.join('\n');
 }
+const FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSdmwvozb7MkTdfWfdRKkAS2971ft-aG3nQazxkadCCVaby6Vg/viewform", F_UNIT="entry.766690604", F_RES="entry.786673412";
+function formLink(){
+  let t=reportText(); if(t.length>1500) t=t.slice(0,1500)+' …';
+  return FORM_URL+'?usp=pp_url&'+F_UNIT+'='+encodeURIComponent('Unit '+DATA.unit+': '+DATA.title)+'&'+F_RES+'='+encodeURIComponent(t);
+}
 function reportHTML(){
   return `<div class="report"><div class="lab" style="margin-top:0">Send your results to your teacher</div>
-   <p class="small muted">Copy your results, then send them to your teacher.</p>
+   <p class="small muted">Press the button. A form opens with your results. Write your name and class, then press Submit.</p>
+   <div class="row"><a class="btn pri" id="sendRep" href="#" target="_blank" rel="noopener">Send my results to my teacher</a></div>
    ${S.showReport?`<label class="sr" for="rep">Your results</label><textarea class="inp" id="rep" readonly lang="en">${esc(reportText())}</textarea>
    <p class="small" role="status">${S.copied?'Copied. Now send it to your teacher.':'Select the text and copy it.'}</p>`:''}
-   <div class="row"><button class="btn" id="copyRep">Copy my results</button></div></div>`;
+   <p class="small muted" style="margin-top:12px">Form not opening? Copy your results and give them to your teacher.</p><div class="row" style="margin-top:6px"><button class="btn" id="copyRep">Copy my results</button></div></div>`;
 }
 function copyReport(){
   S.showReport=true; S.copied=false; const t=reportText(); render();
@@ -398,7 +405,7 @@ function bind(){
     on('#seeCard',()=>openCard(q.card,'practice'));
     const nq=$('#nextQ'); if(nq) nq.onclick=()=>{ if(nq.disabled) return; if(S.q===qList().length-1) finish(); else {S.q++; S.sel=null; render();} };
   }
-  on('#redo',()=>startPractice('seg')); on('#copyRep',()=>{ const f=$('#free'); if(f){S.saved.produce=f.value;save();} copyReport(); }); on('#redoRev',()=>startPractice('review'));
+  on('#redo',()=>startPractice('seg')); const sr=$('#sendRep'); if(sr){ const upd=()=>{ const f=$('#free'); if(f){S.saved.produce=f.value;save();} sr.href=formLink(); }; upd(); sr.addEventListener('pointerdown',upd); sr.addEventListener('click',upd); } on('#copyRep',()=>{ const f=$('#free'); if(f){S.saved.produce=f.value;save();} copyReport(); }); on('#redoRev',()=>startPractice('review'));
   on('#nextSeg',()=>startSeg(S.seg+1)); on('#toReview',()=>startPractice('review'));
   on('#showModel',()=>{ S.saved.produce=$('#free').value; save(); S.showModel=true; render(); });
 }
