@@ -297,9 +297,9 @@ function reportText(){
 }
 function reportHTML(){
   return `<div class="report"><div class="lab" style="margin-top:0">Send your results to your teacher</div>
-   <p class="small muted">Copy your results, then paste them in your teacher's Google Classroom.</p>
+   <p class="small muted">Copy your results, then send them to your teacher.</p>
    ${S.showReport?`<label class="sr" for="rep">Your results</label><textarea class="inp" id="rep" readonly lang="en">${esc(reportText())}</textarea>
-   <p class="small" role="status">${S.copied?'Copied. Now paste it in Google Classroom.':'Select the text and copy it.'}</p>`:''}
+   <p class="small" role="status">${S.copied?'Copied. Now send it to your teacher.':'Select the text and copy it.'}</p>`:''}
    <div class="row"><button class="btn" id="copyRep">Copy my results</button></div></div>`;
 }
 function copyReport(){
