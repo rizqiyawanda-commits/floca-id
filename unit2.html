@@ -62,7 +62,7 @@ button.t{font-weight:600;cursor:pointer;color:var(--ink)}
 .poster .line:first-child p{font-family:Poppins,Inter,Arial,sans-serif;font-size:18px;line-height:1.35}
 .sub{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 2px}
 /* card */
-.seg{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);gap:10px} .seg b{color:var(--ink)}
+.seg{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);gap:10px} .seg b{color:var(--ink)} .seg>span:last-child{white-space:nowrap}
 .bar{display:flex;gap:4px;margin:8px 0 12px}.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--sage)}
 .card{border:1.5px solid var(--line);border-radius:20px;padding:18px}
 .illu{height:140px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
@@ -78,6 +78,15 @@ button.t{font-weight:600;cursor:pointer;color:var(--ink)}
 .prompt{background:var(--soft);border-radius:14px;padding:14px 16px;margin:4px 0 14px;font-size:15.5px}
 .ctx{font-size:14.5px;color:var(--muted);margin-bottom:6px}
 .gapline{font-size:15.5px}
+.report{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+#rep{min-height:150px;font-size:14px}
+.sitenav{display:flex;justify-content:space-between;gap:10px;margin:-4px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.sitenav a{color:var(--sage-d);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.row.sticky{position:sticky;bottom:0;z-index:5;background:#fff;margin:16px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.score{font-weight:700;color:var(--ink)}
+.result{text-align:center;border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.stars{font-size:34px;letter-spacing:6px;line-height:1}.stars span{color:var(--line)}.stars span.on{color:#E0A100}
+.result .big{font-size:28px;font-weight:700;margin:8px 0 0}
 .kind{font-size:13px;font-weight:700;color:var(--rose);margin-bottom:6px}
 .opt{display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;font-size:15.5px;min-height:52px}
 .opt .k{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--muted);flex:none}
@@ -167,8 +176,10 @@ const C=id=>DATA.cards[id];
 const SEG=n=>DATA.segments.find(s=>s.n===n);
 const qList=()=> S.set==='review' ? S.revList : DATA.questions[S.seg];
 
+const FULL=(()=>{ try{ return window.self===window.top; }catch(e){ return false; } })();
+const siteNav=()=>FULL?`<nav class="sitenav" aria-label="Floca"><a href="https://sites.google.com/view/flocaenglishclassroom" target="_top">← Floca home</a><a href="unit3.html">Next: Unit 3 →</a></nav>`:'';
 function topBar(back){
-  return `<div class="top"><div class="brand">Floca <span>· Agree &amp; Disagree</span></div>${back?`<button class="back" id="home">← Unit ${DATA.unit} menu</button>`:''}</div>`;
+  return siteNav()+`<div class="top"><div class="brand">Floca <span>· Agree &amp; Disagree</span></div>${back?`<button class="back" id="home">← Unit ${DATA.unit} menu</button>`:''}</div>`;
 }
 function steps(i){
   const names=['Read','Words','Practice','Review'];
@@ -179,7 +190,7 @@ const voiceNote=()=>AUDIO_BASE?'':`<div class="note">Practice voice: your device
 
 /* ===================== VIEWS ===================== */
 function render(){
-  stopAudio();
+  stopAudio(); if(S._v!==S.view){S.showReport=false;S.copied=false;S._v=S.view;}
   const v=S.view, app=$('#app');
   app.innerHTML = v==='home'?vHome(): v==='text'?vText(): v==='cards'?vCards(): v==='practice'?vPractice():
     v==='card'?vOneCard(): v==='segdone'?vSegDone(): v==='produce'?vProduce(): vRevDone();
@@ -194,8 +205,8 @@ function vHome(){
   items.push(`<li><button class="item ${rv?'done':''}" data-open="review"><span class="n">${nSeg+2}</span><span><b>Unit review</b><small>Mixed practice${DATA.unit>1?' with words from earlier units':''}</small></span>${rv?`<span class="st">${rv.first}/${rv.total}</span>`:''}</button></li>`);
   items.push(`<li><button class="item ${S.saved.produce?'done':''}" data-open="produce"><span class="n">${nSeg+3}</span><span><b>Your turn</b><small>Write your own opinion</small></span>${S.saved.produce?'<span class="st">Done</span>':''}</button></li>`);
   return topBar(false)+`<div class="unit-lab">Unit ${DATA.unit}</div><h1>${esc(DATA.title)}</h1>
-   <p class="muted small" style="margin-top:6px">${segDone} of ${nSeg} parts done. Go in order, or choose any part.</p>
-   <ul class="menu">${items.join('')}</ul>${voiceNote()}`;
+   <p class="muted small" style="margin-top:6px">${segDone} of ${nSeg} word parts done. Go in order, or choose any part.</p>
+   <ul class="menu">${items.join('')}</ul>${reportHTML()}${voiceNote()}`;
 }
 function lineHTML(l,i){
   const who=l.part==='poster'?'':`<div class="who">${esc(l.who)}</div>`;
@@ -229,7 +240,7 @@ function vCards(){
   const s=SEG(S.seg), c=C(s.ids[S.card]), n=s.ids.length, last=S.card===n-1;
   return topBar(true)+steps(1)+segBar(`Part ${s.n}: ${esc(s.name)}`,`Card ${S.card+1} of ${n}`)+cardHTML(c)+
    `<div class="dots" aria-hidden="true">${s.ids.map((_,k)=>`<i class="${k===S.card?'on':''}"></i>`).join('')}</div>
-   <div class="row"><button class="btn" id="prevCard">${S.card===0?'Back':'Previous'}</button><button class="btn pri" id="nextCard">${last?'Start practice':'Next'}</button></div>`;
+   <div class="row sticky"><button class="btn" id="prevCard">${S.card===0?'Back':'Previous'}</button><button class="btn pri" id="nextCard">${last?'Start practice':'Next'}</button></div>`;
 }
 function fbHTML(ok,text){ return `<div class="fb ${ok?'':'no'}" role="status"><div class="h">${ok?ICON.ok:ICON.no}${ok?'Correct':'Not yet'}</div><p>${text}</p></div>`; }
 function vPractice(){
@@ -258,9 +269,45 @@ function vPractice(){
   }
   const canNext=a.done||a.tries>=2, lastQ=S.q===n-1;
   const title=S.set==='review'?'Unit review':`Part ${S.seg} practice`;
-  return topBar(true)+steps(S.set==='review'?3:2)+segBar(title,`Question ${S.q+1} of ${n}`)+
+  return topBar(true)+steps(S.set==='review'?3:2)+segBar(title,`Question ${S.q+1} of ${n}${scoreNow(list)}`)+
    `<div class="kind">${esc(q.kind)}</div><div class="prompt">${q.prompt}${head?`<div style="margin-top:10px">${head}</div>`:''}</div>${body}
-   <div class="row">${q.card?`<button class="btn" id="seeCard">See card</button>`:''}<button class="btn pri" id="nextQ" ${canNext?'':'disabled'}>${lastQ?'Finish':'Next question'}</button></div>`;
+   <div class="row sticky">${q.card&&canNext?`<button class="btn" id="seeCard">Review the card</button>`:''}<button class="btn pri" id="nextQ" ${canNext?'':'disabled'}>${lastQ?'Finish':'Next question'}</button></div>`;
+}
+function scoreNow(list){
+  const fin=list.filter(x=>x.type!=='produce'&&S.att[x.id]&&(S.att[x.id].done||S.att[x.id].tries>=2));
+  if(!fin.length) return '';
+  const k=fin.filter(x=>S.firstTry[x.id]===true).length;
+  return ` · <span class="score">Score: ${k}/${fin.length}</span>`;
+}
+function starsOf(r){ const p=r.total?r.first/r.total:0; return p>=1?3:p>=0.6?2:1; }
+function starsHTML(r){
+  const n=starsOf(r), msg=n===3?'Excellent! You got all of them on the first try.':`Practice again to get ${n+1} stars.`;
+  return `<div class="result"><div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('')}</div>
+   <p class="big">${r.first} / ${r.total}</p><p class="small muted">correct on the first try</p><p class="small">${msg}</p></div>`;
+}
+function reportText(){
+  const sv=S.saved, st=r=>r?`${r.first}/${r.total} ${'★'.repeat(starsOf(r))}`:'not done yet';
+  const d=new Date(), pad=x=>String(x).padStart(2,'0');
+  const lines=[`Floca results · Unit ${DATA.unit}: ${DATA.title}`, `Date: ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,
+   `Read and listen: ${sv.read?'done':'not done yet'}`];
+  DATA.segments.forEach(g=>lines.push(`Part ${g.n} (${g.name}): ${st(sv.segs[g.n])}`));
+  lines.push(`Unit review: ${st(sv.review)}`);
+  lines.push(`Your turn: ${sv.produce&&sv.produce.trim()?sv.produce.trim():'not done yet'}`);
+  return lines.join('\n');
+}
+function reportHTML(){
+  return `<div class="report"><div class="lab" style="margin-top:0">Send your results to your teacher</div>
+   <p class="small muted">Copy your results, then paste them in your teacher's Google Classroom.</p>
+   ${S.showReport?`<label class="sr" for="rep">Your results</label><textarea class="inp" id="rep" readonly lang="en">${esc(reportText())}</textarea>
+   <p class="small" role="status">${S.copied?'Copied. Now paste it in Google Classroom.':'Select the text and copy it.'}</p>`:''}
+   <div class="row"><button class="btn" id="copyRep">Copy my results</button></div></div>`;
+}
+function copyReport(){
+  S.showReport=true; S.copied=false; const t=reportText(); render();
+  const ta=$('#rep'); const done=()=>{S.copied=true; const y=window.scrollY; render(); window.scrollTo(0,y);};
+  const fallback=()=>{ try{ ta.focus(); ta.select(); if(document.execCommand('copy')) done(); }catch(e){} };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,fallback); else fallback();
+  if(ta){ ta.scrollIntoView({block:'center'}); }
 }
 function vOneCard(){
   return topBar(true)+`<div class="seg" style="margin-bottom:10px"><span><b>Card</b></span></div>`+cardHTML(C(S.cardId))+
@@ -277,13 +324,13 @@ function result(list){
 function chips(ids){ return ids.length?`<div class="lab">Cards to look at again</div><div class="chips">${ids.map(id=>`<button data-term="${id}" lang="en">${esc(C(id).term)}</button>`).join('')}</div>`:`<p class="muted small" style="margin-top:6px">Great work. You remembered them all.</p>`; }
 function vSegDone(){
   const r=S.lastResult, s=SEG(S.seg), next=DATA.segments.find(x=>x.n===S.seg+1);
-  return topBar(true)+steps(2)+`<h2>Part ${s.n} done</h2><p style="margin-top:6px">Correct on the first try: <b>${r.first} of ${r.total}</b></p>${chips(r.miss)}
+  return topBar(true)+steps(2)+`<h2>Part ${s.n} done</h2>${starsHTML(r)}${chips(r.miss)}
    <div class="row"><button class="btn" id="redo">Practice again</button><button class="btn pri" id="${next?'nextSeg':'toReview'}">${next?'Go to Part '+next.n:'Unit review'}</button></div>`;
 }
 function vRevDone(){
   const r=S.lastResult;
-  return topBar(true)+steps(3)+`<h2>Unit review done</h2><p style="margin-top:6px">Correct on the first try: <b>${r.first} of ${r.total}</b></p>${chips(r.miss)}
-   <div class="row"><button class="btn" id="redoRev">Review again</button><button class="btn pri" data-open="produce">Your turn</button></div>`;
+  return topBar(true)+steps(3)+`<h2>Unit review done</h2>${starsHTML(r)}${chips(r.miss)}
+   <div class="row"><button class="btn" id="redoRev">Review again</button><button class="btn pri" data-open="produce">Your turn</button></div>${reportHTML()}`;
 }
 function vProduce(){
   const p=DATA.produce, shown=S.showModel;
@@ -291,7 +338,7 @@ function vProduce(){
    <label class="sr" for="free">Your answer</label><textarea class="inp" id="free" lang="en" placeholder="Write your answer here">${esc(S.saved.produce||'')}</textarea>
    ${shown?`<div class="model"><div class="lab" style="margin-top:0">Example answer</div><p lang="en">${esc(p.model)}</p></div>
    <div class="lab">Check your own answer</div>${p.check.map(t=>`<label class="check"><input type="checkbox"> <span>${esc(t)}</span></label>`).join('')}
-   <div class="row"><button class="btn pri" id="home2">Back to Unit ${DATA.unit} menu</button></div>`
+   <div class="row"><button class="btn pri" id="home2">Back to Unit ${DATA.unit} menu</button></div>${reportHTML()}`
    :`<div class="row"><button class="btn pri" id="showModel">Show an example answer</button></div>`}`;
 }
 
@@ -351,7 +398,7 @@ function bind(){
     on('#seeCard',()=>openCard(q.card,'practice'));
     const nq=$('#nextQ'); if(nq) nq.onclick=()=>{ if(nq.disabled) return; if(S.q===qList().length-1) finish(); else {S.q++; S.sel=null; render();} };
   }
-  on('#redo',()=>startPractice('seg')); on('#redoRev',()=>startPractice('review'));
+  on('#redo',()=>startPractice('seg')); on('#copyRep',()=>{ const f=$('#free'); if(f){S.saved.produce=f.value;save();} copyReport(); }); on('#redoRev',()=>startPractice('review'));
   on('#nextSeg',()=>startSeg(S.seg+1)); on('#toReview',()=>startPractice('review'));
   on('#showModel',()=>{ S.saved.produce=$('#free').value; save(); S.showModel=true; render(); });
 }

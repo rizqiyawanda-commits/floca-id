@@ -15,6 +15,9 @@ html,body{background:#fff;color:var(--ink);font-family:Inter,"Segoe UI",Roboto,A
 .app{max-width:1000px;margin:0 auto;padding:16px 16px 28px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.sitenav{display:flex;justify-content:space-between;gap:10px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.sitenav a{color:var(--sage-d,#2F6A4F);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.sitenav[hidden]{display:none}
 .brand{font-family:Poppins,Inter,Arial,sans-serif;font-weight:600;font-size:15px;color:var(--rose);margin-bottom:8px}
 .brand span{color:var(--muted);font-family:Inter,Arial,sans-serif;font-weight:400;font-size:13px}
 h1{font-family:Poppins,Inter,Arial,sans-serif;font-weight:600;font-size:24px;line-height:1.25}
@@ -46,6 +49,7 @@ h1{font-family:Poppins,Inter,Arial,sans-serif;font-weight:600;font-size:24px;lin
 </head>
 <body>
 <div class="app">
+  <nav class="sitenav" id="sitenav" aria-label="Floca" hidden><a href="https://sites.google.com/view/flocaenglishclassroom" target="_top">← Floca home</a><a href="unit1.html">Unit 1 →</a></nav>
   <div class="brand">Floca <span>· Word Bank</span></div>
   <h1>All 46 words in one place</h1>
   <p class="lead">Browse the words, or test yourself before the next lesson.</p>
@@ -107,5 +111,6 @@ document.getElementById('mTest').onclick = () => { S.mode = 'test'; S.open = {};
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 render();
 </script>
+<script>try{ if(window.self===window.top) document.getElementById('sitenav').hidden=false; }catch(e){}</script>
 </body>
 </html>
