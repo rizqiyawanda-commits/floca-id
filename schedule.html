@@ -85,36 +85,26 @@ const CLASSES = [
   { id:"X-6", name:"Class X-6", color:"#5E5A9A" }
 ];
 
-/* type: pretest | m1 | m2 | m3 | posttest */
+/* type: m1 (pretest + Unit 1) | m2 (Unit 2) | m3 (Unit 3 + posttest) */
 const SESSIONS = [
-  { cls:"X-3", type:"pretest",  date:"2027-01-11", start:"07:00", end:"07:45", room:"" },
-  { cls:"X-4", type:"pretest",  date:"2027-01-11", start:"10:15", end:"11:00", room:"" },
-  { cls:"X-5", type:"pretest",  date:"2027-01-12", start:"07:00", end:"07:45", room:"" },
-  { cls:"X-6", type:"pretest",  date:"2027-01-12", start:"12:30", end:"13:15", room:"" },
-  { cls:"X-3", type:"m1",       date:"2027-01-13", start:"07:00", end:"08:30", room:"" },
-  { cls:"X-4", type:"m1",       date:"2027-01-13", start:"10:15", end:"11:45", room:"" },
-  { cls:"X-5", type:"m1",       date:"2027-01-14", start:"07:00", end:"08:30", room:"" },
-  { cls:"X-6", type:"m1",       date:"2027-01-14", start:"12:30", end:"14:00", room:"" },
-  { cls:"X-3", type:"m2",       date:"2027-01-18", start:"07:00", end:"08:30", room:"" },
-  { cls:"X-4", type:"m2",       date:"2027-01-18", start:"10:15", end:"11:45", room:"" },
-  { cls:"X-5", type:"m2",       date:"2027-01-19", start:"07:00", end:"08:30", room:"" },
-  { cls:"X-6", type:"m2",       date:"2027-01-19", start:"12:30", end:"14:00", room:"" },
-  { cls:"X-3", type:"m3",       date:"2027-01-25", start:"07:00", end:"08:30", room:"" },
-  { cls:"X-4", type:"m3",       date:"2027-01-25", start:"10:15", end:"11:45", room:"" },
-  { cls:"X-5", type:"m3",       date:"2027-01-26", start:"07:00", end:"08:30", room:"" },
-  { cls:"X-6", type:"m3",       date:"2027-01-26", start:"12:30", end:"14:00", room:"" },
-  { cls:"X-3", type:"posttest", date:"2027-01-27", start:"07:00", end:"07:45", room:"" },
-  { cls:"X-4", type:"posttest", date:"2027-01-27", start:"10:15", end:"11:00", room:"" },
-  { cls:"X-5", type:"posttest", date:"2027-01-28", start:"07:00", end:"07:45", room:"" },
-  { cls:"X-6", type:"posttest", date:"2027-01-28", start:"12:30", end:"13:15", room:"" }
+  { cls:"X-3", type:"m1", date:"2027-01-11", start:"07:00", end:"08:30", room:"" },
+  { cls:"X-4", type:"m1", date:"2027-01-11", start:"10:15", end:"11:45", room:"" },
+  { cls:"X-5", type:"m1", date:"2027-01-12", start:"07:00", end:"08:30", room:"" },
+  { cls:"X-6", type:"m1", date:"2027-01-12", start:"12:30", end:"14:00", room:"" },
+  { cls:"X-3", type:"m2", date:"2027-01-18", start:"07:00", end:"08:30", room:"" },
+  { cls:"X-4", type:"m2", date:"2027-01-18", start:"10:15", end:"11:45", room:"" },
+  { cls:"X-5", type:"m2", date:"2027-01-19", start:"07:00", end:"08:30", room:"" },
+  { cls:"X-6", type:"m2", date:"2027-01-19", start:"12:30", end:"14:00", room:"" },
+  { cls:"X-3", type:"m3", date:"2027-01-25", start:"07:00", end:"08:30", room:"" },
+  { cls:"X-4", type:"m3", date:"2027-01-25", start:"10:15", end:"11:45", room:"" },
+  { cls:"X-5", type:"m3", date:"2027-01-26", start:"07:00", end:"08:30", room:"" },
+  { cls:"X-6", type:"m3", date:"2027-01-26", start:"12:30", end:"14:00", room:"" }
 ];
 
 const TYPES = {
-  pretest:  { title:"Pretest", prep:["Print the test sheets and answer sheets.","Prepare the audio for Part 1 and a speaker.","Students do not open Floca before the pretest."] },
-  m1:       { title:"Meeting 1 · Unit 1: A Plastic-Free Canteen", prep:["Share the Floca link with the class.","Students bring a phone; check the classroom Wi-Fi or mobile data.","Follow the lesson plan for Meeting 1."] },
-  m2:       { title:"Meeting 2 · Unit 2: Turn It Off!", prep:["Start with the review at the beginning of Unit 2.","Students bring a phone.","Follow the lesson plan for Meeting 2."] },
-  m3:       { title:"Meeting 3 · Unit 3: A Safe School for Everyone", prep:["Start with the review at the beginning of Unit 3.","Students bring a phone.","Follow the lesson plan for Meeting 3."] },
-  posttest: { title:"Posttest", prep:["Print the test sheets and answer sheets.","Prepare the audio for Part 1 and a speaker.","After the test, students fill in the questionnaire."] }
+  m1: { title:"Meeting 1 · Pretest + Unit 1: Bring Your Own Bottle", prep:["Start with the pretest: print the test and answer sheets, and prepare the audio for questions 1–7 and a speaker.","Students do not open Floca before the pretest is finished.","After the pretest, share the Floca link. Students bring a phone and earphones.","Follow the lesson plan for Meeting 1."] },
+  m2: { title:"Meeting 2 · Unit 2: Go Green, Go Zero Waste!", prep:["Students bring a phone and earphones; check the classroom Wi-Fi or mobile data.","Follow the lesson plan for Meeting 2.","Before closing, students send their results to the teacher."] },
+  m3: { title:"Meeting 3 · Unit 3: A Safe School for Everyone + Posttest", prep:["Students bring a phone and earphones.","Follow the lesson plan for Meeting 3; leave time for the posttest at the end.","Posttest: print the test and answer sheets, and prepare the audio for questions 1–7 and a speaker.","After the posttest, students fill in the questionnaire."] }
 };
 
 /* =========================================================
@@ -153,7 +143,7 @@ function render(){
   const next=SESSIONS.slice().sort(byTime).find(s=>status(s,now)!=='done' && (filter==='all'||s.cls===filter));
 
   let h='';
-  if(CONFIG.sample) h+=`<div class="sample">Sample schedule. The dates, times, and class names are examples and will be replaced with the real schedule.</div>`;
+  if(CONFIG.sample) h+=`<div class="sample">Sample schedule. The dates and times are examples and will be replaced with the real schedule.</div>`;
   h+=`<h1>Class Schedule</h1><p class="muted small">Experimental classes · Teacher: ${esc(CONFIG.teacher)} · Times in WIB</p>`;
 
   if(next){
